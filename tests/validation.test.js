@@ -1,0 +1,11 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { validateItem, validateClaim } = require("../src/validation");
+const valid = { title: "Blue bottle", type: "found", category: "Other", description: "Blue bottle near the library", location: "Library" };
+test("valid item passes", () => assert.deepEqual(validateItem(valid), []));
+test("missing title rejected", () => assert.ok(validateItem({ ...valid, title: " " }).some(x => x.field === "title")));
+test("invalid type rejected", () => assert.ok(validateItem({ ...valid, type: "wrong" }).some(x => x.field === "type")));
+test("short description rejected", () => assert.ok(validateItem({ ...valid, description: "short" }).some(x => x.field === "description")));
+test("overlong location rejected", () => assert.ok(validateItem({ ...valid, location: "x".repeat(121) }).some(x => x.field === "location")));
+test("short claim rejected", () => assert.equal(validateClaim({ proof: "mine" }).length, 1));
+test("valid claim passes", () => assert.deepEqual(validateClaim({ proof: "I can identify the device case." }), []));
